@@ -50,7 +50,7 @@ export class Surface extends Lieu{
     const mr=matDecor({coiffe:1,inst:'monde',tri:NIV[this.X.niv].tri});rocs.forEach((l,i)=>semis(this,geoRoc(i),mr,l,520*NIV[this.X.niv].lod,320,{g:geoRoc(i).userData.bas,seul:this.X.niv<2}));
     // cueillette
     for(let i=0;i<900&&this.cueil.length<330;i++){const x=(R()-.5)*2900,z=(R()-.5)*2900,r=this.region(x,z),y=T.h(x,z);if(y<3||r===6||r>=7||T.nrm(x,z).y<.85)continue;this.cueil.push({x,y,z,t:r===1?(R()<.5?'champignon':'branche'):r===2?'denier5':r===4?'champignon':R()<.4?'pomme':R()<.75?'branche':'denier',id:'c'+i})}
-    [[-57,628],[-66,634],[-52,618],[-44,600],[-30,560]].forEach(([x,z],i)=>this.cueil.push({x,y:T.h(x,z),z,t:i<4?'branche':'pomme',id:'d'+i}))}
+    [[-57,628],[-66,634],[-52,618],[-44,600],[-30,560]].forEach(([x,z],i)=>this.cueil.push({x,y:T.h(x,z),z,t:i%2?'denier':'pomme',id:'d'+i}))}
   batit(){const X=this.X,L=this.J.lieux,B=new Bati(),y=k=>L[k][1];const h=(x,z)=>this.T.h(x,z);
     // cabane du départ
     maison(B,this,-60,y('cabane'),648,PI,{w:6,d:5,toit:'chaume',th:2.4,id:'cabane'});lampe(B,this,-55,h(-55,641),641);cloture(B,this,[[-70,655],[-70,641],[-66,636]]);cloture(B,this,[[-50,655],[-50,641]]);for(let i=0;i<7;i++)B.tube([new V(-65.6,h(-65,648)+.2+(i>3?.36:0),646+i%4*.4+(i>3?.2:0)),new V(-64.2,h(-65,648)+.2+(i>3?.36:0),646+i%4*.4+(i>3?.2:0))],[.19,.19],8,'ecorce','#d0b8a0',{bout:1});

@@ -33,3 +33,6 @@ table{border-collapse:collapse;width:100%}td,th{padding:.25em .6em;text-align:le
 @media(max-height:480px){.bo{padding:14px 18px}.tb{transform:scale(.88)}.ho{font-size:.86em}}
 .enc>:not(.cine):not(.dia){visibility:hidden}
 #hud{z-index:2}#tactile{z-index:1}#ecran{z-index:3}#voile{z-index:4}
+
+/* casque : textes agrandis sur le panneau */
+.vr .dia{font-size:min(2.9vw,5.2vh);width:min(74vw,1500px);max-width:none;padding-bottom:2.4em}.vr .dia .su{font-size:.8em}.vr .hb,.vr .hn{font-size:min(2.3vw,4.2vh)}
