@@ -11,7 +11,7 @@ export const PF={vr:Q.get('app')==='quest'||/OculusBrowser/.test(navigator.userA
 // qualité 0 légère, 1 moyenne, 2 haute, 3 ultra
 export const NIV=[{tex:256,ombre:0,herbe:.3,rh:34,arbre:32,loin:620,post:0,dpr:.8,tri:0,lod:.6},{tex:256,ombre:1024,herbe:.55,rh:46,arbre:45,loin:900,post:0,dpr:1.1,tri:0,lod:.8},{tex:512,ombre:2048,herbe:1,rh:70,arbre:70,loin:1500,post:1,dpr:1.25,tri:1,lod:1},{tex:512,ombre:4096,herbe:1.7,rh:90,arbre:95,loin:2200,post:2,dpr:1.6,tri:1,lod:1.35}];
 // valeurs partagées par toutes les matières
-export const G={t:{value:0},sol:{value:new THREE.Vector3(.4,.8,.4)},solC:{value:new THREE.Color(0,0,0)},brume:{value:new THREE.Vector4(.0009,.0022,0,0)},heros:{value:new THREE.Vector3()},vent:{value:1},sousEau:{value:0},coul:{value:null},rel:{value:null},lueur:{value:new THREE.Color('#ffb060')},mouille:{value:0}};
+export const G={t:{value:0},sol:{value:new THREE.Vector3(.4,.8,.4)},solC:{value:new THREE.Color(0,0,0)},brume:{value:new THREE.Vector4(.0009,.0022,0,0)},heros:{value:new THREE.Vector3()},vent:{value:1},sousEau:{value:0},coul:{value:null},rel:{value:null},lueur:{value:new THREE.Color('#ffb060')},fen:{value:1},mouille:{value:0}};
 const SC=THREE.ShaderChunk;
 SC.fog_pars_vertex='#ifdef USE_FOG\nvarying vec3 vFP;\n#endif';SC.fog_vertex='#ifdef USE_FOG\nvFP=mvPosition.xyz;\n#endif';
 SC.fog_pars_fragment=`#ifdef USE_FOG
@@ -39,14 +39,14 @@ export async function couches(n,aniso){const faire=async(u,srgb)=>{const im=awai
 export const ML={herbe:0,terre:1,roche:2,sable:3,neige:4,cendre:5,sousbois:6,paves:7,pierre:8,bois:9,ecorce:10,tuile:11,crepi:12,chaume:13,metal:14,glace:15};
 // ---- décor : couche par sommet (attribut lay), teinte par sommet, projection sur 3 axes
 export function matDecor(o={}){const m=new THREE.MeshStandardMaterial({roughness:.9,metalness:0,vertexColors:true,side:o.side||THREE.FrontSide,fog:true});
-  m.onBeforeCompile=s=>{lie(s);s.uniforms.gC=G.coul;s.uniforms.gR=G.rel;s.uniforms.gCoiffe={value:o.coiffe||0};
+  m.onBeforeCompile=s=>{lie(s);s.uniforms.gC=G.coul;s.uniforms.gR=G.rel;s.uniforms.gFen=G.fen;s.uniforms.gCoiffe={value:o.coiffe||0};
     s.vertexShader='attribute float lay;varying float vL;varying vec3 vP;varying vec3 vNo;varying float vE;\n'+(o.coiffe!==undefined?'attribute vec4 iCo;varying vec4 vCo;\n':'')+rep(s.vertexShader,'#include <begin_vertex>',`#include <begin_vertex>
       vL=lay;vNo=normal;vP=position*${(o.ech||1).toFixed(3)};
       #ifdef USE_INSTANCING
       ${o.inst==='objet'?'vP*=length(instanceMatrix[0].xyz);':'vP=(instanceMatrix*vec4(position,1.)).xyz;'}vNo=normalize(mat3(instanceMatrix)*normal);
       #endif
       ${o.coiffe!==undefined?'vCo=iCo;':''}`);
-    s.fragmentShader=`precision highp sampler2DArray;uniform sampler2DArray gC,gR;varying float vL,vE;varying vec3 vP;varying vec3 vNo;${o.coiffe!==undefined?'varying vec4 vCo;':''}\nvec3 nDec;float hDec;\n`+BR+s.fragmentShader;
+    s.fragmentShader=`precision highp sampler2DArray;uniform float gFen;uniform sampler2DArray gC,gR;varying float vL,vE;varying vec3 vP;varying vec3 vNo;${o.coiffe!==undefined?'varying vec4 vCo;':''}\nvec3 nDec;float hDec;\n`+BR+s.fragmentShader;
     let f=rep(s.fragmentShader,'#include <color_fragment>',`
       vec3 an=abs(normalize(vNo));vec3 w3=pow(an,vec3(6.));w3/=w3.x+w3.y+w3.z;float L=floor(vL+.5);bool lum=L>19.5;float K=L==9.||L==11.||L==13.?.42:L==14.?.7:L==2.?.17:L==10.?.45:L==7.?.27:.3;vec3 q=vP*K;
       vec2 ux=vec2(q.z,-q.y),uy=q.xz,uz=vec2(q.x,-q.y);vec3 col=vec3(0.),nr=vec3(0.);nDec=normalize(vNo);hDec=.5;
@@ -57,10 +57,10 @@ export function matDecor(o={}){const m=new THREE.MeshStandardMaterial({roughness
         if(w3.z>.02){col+=w3.z*textureGrad(gC,vec3(uz,L),vec2(gx.x,-gx.y),vec2(gy.x,-gy.y)).rgb;vec3 n=textureGrad(gR,vec3(uz,L),vec2(gx.x,-gx.y),vec2(gy.x,-gy.y)).rgb;nr+=w3.z*n;t+=w3.z*vec3(n.x*2.-1.,-(n.y*2.-1.),0.);}`}
         hDec=nr.b;nDec=normalize(nDec+t*.85);col*=.82+.36*n3(vP*.33);
         ${o.coiffe!==undefined?`float cf=smoothstep(.45,.8,nDec.y+(hDec-.5)*.5+(vCo.a-.5));col=mix(col,vCo.rgb*(.7+.5*hDec),cf*step(.01,vCo.a));`:''}
-        diffuseColor.rgb*=col*2.05*vColor;}else diffuseColor.rgb=vColor;`);
+        diffuseColor.rgb*=col*2.05*vColor;}else diffuseColor.rgb=L>21.5?mix(vec3(.1,.16,.22),vColor,gFen):vColor;`);
     f=rep(f,'#include <roughnessmap_fragment>','float roughnessFactor=L==14.?.42:L==15.?.18:mix(.98,.78,hDec);');f=rep(f,'#include <metalnessmap_fragment>','float metalnessFactor=L==14.?.75:0.;');
     f=rep(f,'#include <normal_fragment_maps>','if(!lum)normal=normalize((viewMatrix*vec4(nDec*(gl_FrontFacing?1.:1.),0.)).xyz);');
-    f=rep(f,'#include <emissivemap_fragment>',`if(lum)totalEmissiveRadiance+=vColor*(L>20.5?3.4:1.9);${o.emi||''}`);
+    f=rep(f,'#include <emissivemap_fragment>',`if(lum)totalEmissiveRadiance+=vColor*(L>21.5?2.1*gFen:L>20.5?3.4:1.9);${o.emi||''}`);
     s.fragmentShader=f};m.customProgramCacheKey=()=>'decor'+JSON.stringify(o);return m}
 // ---- personnages et créatures
 export function matPerso(o={}){const m=new THREE.MeshStandardMaterial({roughness:.8,metalness:0,fog:true,transparent:!!o.transp});m.userData.u={eclat:{value:new THREE.Color(0,0,0)},teinte:{value:new THREE.Color(1,1,1)},disp:{value:0},lum:{value:1}};

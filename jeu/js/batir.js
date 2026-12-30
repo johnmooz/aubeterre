@@ -5,7 +5,7 @@ export class Bati{
   constructor(){this.p=[];this.n=[];this.l=[];this.c=[];this.ix=[];this.M=new THREE.Matrix4();this.pile=[]}
   va(x,y,z,ry=0,s=1){this.pile.push(this.M.clone());this.M.multiply(new THREE.Matrix4().compose(new V(x,y,z),new THREE.Quaternion().setFromAxisAngle(new V(0,1,0),ry),new V(s,s,s)));return this}
   re(){this.M=this.pile.pop();return this}
-  lay(L){return typeof L==='string'?(L==='lum'?20:L==='feu'?21:ML[L]):L}
+  lay(L){return typeof L==='string'?(L==='lum'?20:L==='feu'?21:L==='fen'?22:ML[L]):L}
   s(v,n,L,c){v=v.clone().applyMatrix4(this.M);n=n.clone().transformDirection(this.M);C.set(c||'#ffffff');this.p.push(v.x,v.y,v.z);this.n.push(n.x,n.y,n.z);this.l.push(this.lay(L));this.c.push(C.r,C.g,C.b);return this.p.length/3-1}
   poly(P,L,c,n){n=n||new V().crossVectors(P[1].clone().sub(P[0]),P[2].clone().sub(P[0])).normalize();const i=P.map(p=>this.s(p,n,L,c));for(let k=1;k<i.length-1;k++)this.ix.push(i[0],i[k],i[k+1]);return this}
   // boîte : centre bas (x,y,z), dimensions, biseau
