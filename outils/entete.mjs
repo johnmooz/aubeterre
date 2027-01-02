@@ -1,0 +1,2 @@
+// Grande image d'en-tête de la page
+import{joue}from'./jeu.mjs';await joue(async p=>{for(const[n,f]of[['a',()=>{debut();J.triche=1;J.ciel.heure=7.6;J.ciel.couv=J.ciel.couvV=.35;va(-998,196,1.05);J.cam.pitch=.0;avance(2);J.ui.hud.style.opacity=0}],['b',()=>{J.ciel.heure=18.7;J.ciel.couv=J.ciel.couvV=.3;const m=J.ile.ents.find(e=>e.id==='t2_1');va(m.p.x-4,m.p.z-6,.35);J.cam.pitch=.06;avance(1.5)}]]){await p.evaluate('window.f='+f.toString());await p.evaluate(()=>{f()});await p.waitForTimeout(900);await p.photo('h-'+n)}},{q:3,w:1920,h:1080,port:8172})
